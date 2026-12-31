@@ -63,6 +63,12 @@ header .row{align-items:center;flex-wrap:nowrap}.menu.hm{position:relative;top:0
 </style></head><body>
 <header><h1><mark>RESUMO+</mark></h1><div class="row"><button id="back" hidden>Meus planos</button><details class="menu hm"><summary aria-label="Escolher tema" title="Tema">&#8942;</summary><div><button data-t="preto">Tema preto</button><button data-t="branco">Tema branco</button><button data-t="padrao">Tema padrão</button></div></details></div></header>
 <section id="home"></section>
+<footer id="hoje" style="order:99;text-align:center;padding:20px;color:var(--mut)"></footer>
+<script>
+function hoje(){const t=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('hoje').textContent=t[0].toUpperCase()+t.slice(1)}
+hoje();setInterval(hoje,60000);document.addEventListener('visibilitychange',hoje);
+document.addEventListener('DOMContentLoaded',()=>document.body.append(document.getElementById('hoje')));
+</script>
 <main hidden><nav id="nav"></nav><section id="view"></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
