@@ -244,6 +244,7 @@ function inline(s){return s.split(TOK).map((p,i)=>{if(!(i%2))return escH(p.repla
 const sep=l=>/^\s*\|?[\s:|-]*-{2,}[\s:|-]*\|?\s*$/.test(l)&&l.includes('|');
 const desenho=l=>{if(/[\u2500-\u259F]/.test(l))return true;if(/^\s*([-*_])\1{2,}\s*$/.test(l)||(l.match(/[A-Za-zÀ-ú]{3,}/g)||[]).length>2||/\uE000/.test(l))return false;return /^\s*(?=(\S\s*){2})[\/\\_|+*^()<>.'`=~:oO-]+(\s+[\/\\_|+*^()<>.'`=~:oO-]+)*\s*$/.test(l)||(/\S {2,}\S|^ {2,}/.test(l)&&/[\/|_]|\\(?![a-zA-Z])/.test(l)&&!/^\s*([-*•]|\d+[.)])\s/.test(l))};
 const pre=t=>`<pre class="art scroll${t.split('\n').some(l=>(l.match(/[A-Za-zÀ-ú]{3,}/g)||[]).length>2)?' quebra':''}">${t}</pre>`;
+function figuraTexto(L,i){let j=i;const serve=l=>l.trim()&&!/^\s*(#|>|```|\|.*\|.*\|\s*$|[-*•]\s|\d+[.)]\s)/.test(l)&&!/\uE000/.test(l)&&(l.match(/[A-Za-zÀ-ú]{3,}/g)||[]).length<=3;while(j<L.length&&serve(L[j])&&!sep(L[j+1]||''))j++;const b=L.slice(i,j);return b.length>1&&b.filter(l=>/^\s{2,}|\S\s{3,}\S/.test(l)).length>1&&b.some(l=>/[\/\\|+^←-⇿─-╿]|--|<-|->/.test(l))?b.length:0}
 function barras(ls){const d=ls.map(l=>l.match(/^(.+):\s*(\d+(?:[.,]\d+)?)\s*$/)).filter(Boolean).map(m=>[m[1],+m[2].replace(',','.')]),max=Math.max(...d.map(x=>x[1]),1);return d.map(([r,v])=>`<div class="barra"><span>${escH(r)}: ${v}</span><i style="width:${v/max*100}%"></i></div>`).join('')}
 md=texto=>{const L=texto.replace(/\r/g,'').replace(/\t/g,'    ').split('\n');if(cur?.puro)return pre(escH(L.join('\n')).replace(/!\[([^\]]*)\]\(img:(\w+)\)/g,(_,a,id)=>figura(a,id)));let o='',i=0;
 while(i<L.length){const l=L[i];let m;
@@ -251,6 +252,7 @@ if(m=l.match(/^\s*```\s*(\S*)/)){const b=[];for(i++;i<L.length&&!/^\s*```\s*$/.t
 if(l.includes('|')&&sep(L[i+1]||'')){const rows=[l];for(i+=2;i<L.length&&L[i].includes('|')&&L[i].trim();i++)rows.push(L[i]);o+='<div class="scroll"><table>'+rows.map(r=>'<tr>'+r.trim().replace(/^\||\|$/g,'').split('|').map(c=>`<td>${inline(c.trim())}</td>`).join('')+'</tr>').join('')+'</table></div>';continue}
 if(/^\s*([─━═—–_=\-*~•·])\1{2,}\s*$/.test(l)&&!desenho(L[i-1]||'')&&!desenho(L[i+1]||'')){o+='<hr>';i++;continue}
 if(/^\s*[─━═]{6,}\s*$/.test(l)){o+='<hr>';i++;continue}
+const q=figuraTexto(L,i);if(q){o+=pre(escH(L.slice(i,i+q).join('\n')));i+=q;continue}
 if(desenho(l)){const b=[];while(i<L.length&&(desenho(L[i])||(!L[i].trim()&&desenho(L[i+1]||''))))b.push(L[i++]);o+=pre(escH(b.join('\n')));continue}
 if(m=l.match(/^(#{1,6})\s+(.*)/))o+=`<h${m[1].length<3?3:4}>${inline(m[2])}</h${m[1].length<3?3:4}>`;
 else if(/^\s*([-*_])\1{2,}\s*$/.test(l))o+='<hr>';
@@ -321,4 +323,5 @@ if(!$('main').hidden&&!$('textarea:not(.curto)'))draw();
 <style>pre.art.quebra{white-space:pre-wrap;overflow-wrap:anywhere}textarea:not(.curto){white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden}</style>
 <style>#view article div.scroll{overflow:visible}#view article table{width:100%;max-width:100%}#view article td{white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 6px}#view article .formula{overflow:hidden}#view article pre.art{overflow:hidden}#view article{overflow-wrap:anywhere}</style>
 <style>#view article table.pilha,.pilha tbody,.pilha tr,#view article .pilha td{display:block}.pilha tr:first-child{display:none!important}.pilha tr{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:6px 10px}#view article .pilha td{border:0;padding:2px 0}.pilha td::before{content:attr(data-r) ": ";font-weight:700}</style>
+<style>#view article :is(h2,h3,h4,p,summary,.ln,.li span,td,blockquote,strong,mark,em){white-space:pre-wrap}</style>
 </body></html>
